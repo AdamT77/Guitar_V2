@@ -1,0 +1,98 @@
+// Pitch detection — wraps Pitchy (ESM import from CDN)
+// Fires CustomEvents on _emitter: 'pitch' {note, cents, hz, clarity}
+// No DOM references — caller handles UI
+
+import { PitchDetector } from 'https://cdn.jsdelivr.net/npm/pitchy@4/+esm';
+import { kSharp } from '../data/music.js';
+
+const _emitter = new EventTarget();
+let _stream = null;
+let _ctx = null;
+let _analyser = null;
+let _rafId = null;
+let _detector = null;
+let _active = false;
+
+// Stability filter: require 2 consecutive frames of same MIDI note.
+// Filters voice/transient sounds — guitar notes are very stable.
+let _stableMidi = -1;
+let _stableCount = 0;
+
+const A4 = 440;
+
+function hzToNote(hz) {
+  if (hz <= 0) return null;
+  const semitones = 12 * Math.log2(hz / A4);
+  const midi = Math.round(semitones) + 69;
+  const noteIndex = ((midi % 12) + 12) % 12;
+  const cents = Math.round((semitones - Math.round(semitones)) * 100);
+  return { note: kSharp[noteIndex], midi, cents, hz };
+}
+
+function _tick() {
+  if (!_active || !_analyser || !_detector) return;
+  const buf = new Float32Array(_analyser.fftSize);
+  _analyser.getFloatTimeDomainData(buf);
+  const [hz, clarity] = _detector.findPitch(buf, _ctx.sampleRate);
+
+  // Guitar range: low E2 (82 Hz) to ~24th fret high e (1318 Hz).
+  // Clarity 0.92+ filters most voice/breath (guitar plucks typically score 0.94+).
+  if (clarity > 0.92 && hz > 75 && hz < 1350) {
+    const info = hzToNote(hz);
+    if (info) {
+      if (info.midi === _stableMidi) {
+        _stableCount++;
+      } else {
+        _stableMidi = info.midi;
+        _stableCount = 1;
+      }
+      if (_stableCount >= 2) {
+        _emitter.dispatchEvent(Object.assign(new CustomEvent('pitch'), { ...info, clarity }));
+      }
+      _rafId = requestAnimationFrame(_tick);
+      return;
+    }
+  }
+
+  _stableMidi = -1;
+  _stableCount = 0;
+  _emitter.dispatchEvent(Object.assign(new CustomEvent('pitch'), { note: null, cents: 0, hz: 0, clarity: 0 }));
+  _rafId = requestAnimationFrame(_tick);
+}
+
+export const PitchEngine = {
+  on(ev, fn)  { _emitter.addEventListener(ev, fn); },
+  off(ev, fn) { _emitter.removeEventListener(ev, fn); },
+
+  async start() {
+    if (_active) return { ok: true };
+
+    try {
+      _stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+    } catch {
+      return { ok: false, error: 'Microphone permission denied' };
+    }
+
+    _ctx = new (window.AudioContext || window.webkitAudioContext)();
+    _analyser = _ctx.createAnalyser();
+    _analyser.fftSize = 2048;
+    _ctx.createMediaStreamSource(_stream).connect(_analyser);
+
+    _detector = PitchDetector.forFloat32Array(_analyser.fftSize);
+    _active = true;
+    _tick();
+    return { ok: true };
+  },
+
+  stop() {
+    _active = false;
+    cancelAnimationFrame(_rafId);
+    _stream?.getTracks().forEach(t => t.stop());
+    _ctx?.close();
+    _stream = _ctx = _analyser = _detector = null;
+    _stableMidi = -1;
+    _stableCount = 0;
+  },
+
+  get active() { return _active; },
+};

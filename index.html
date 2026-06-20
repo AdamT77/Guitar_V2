@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fretboard — Guitar Course & Tools</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/shell.css">
+  <link rel="stylesheet" href="css/ui.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ── Nav bar ──────────────────────────────────────────── -->
+  <nav id="nav">
+    <div class="nav-logo">
+      <div class="nav-logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+        </svg>
+      </div>
+      <span class="nav-logo-text">FRETBOARD</span>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab" data-tab="course">
+        <svg class="nav-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Course</span>
+      </button>
+      <button class="nav-tab" data-tab="tools">
+        <svg class="nav-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Tools</span>
+      </button>
+      <button class="nav-tab" data-tab="practice">
+        <svg class="nav-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Practice</span>
+      </button>
+      <button class="nav-tab" data-tab="profile">
+        <svg class="nav-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Profile</span>
+      </button>
+    </div>
+    <div class="nav-actions">
+      <button id="metro-btn" title="Metronome">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <polygon points="12,2 2,22 22,22"/><line x1="12" y1="22" x2="12" y2="6"/><line x1="12" y1="10" x2="17" y2="14"/>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ── Fretboard strip ──────────────────────────────────── -->
+  <div id="fretboard-strip">
+    <canvas id="strip-canvas" style="width:100%;height:100%"></canvas>
+  </div>
+
+  <!-- ── Tab content ─────────────────────────────────────── -->
+  <div id="tabs">
+
+    <!-- Course -->
+    <div class="tab-pane" id="course-pane">
+      <button id="course-nav-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        Lessons
+      </button>
+      <div id="course-backdrop"></div>
+      <div id="course-sidebar"></div>
+      <div id="course-content"></div>
+    </div>
+
+    <!-- Tools -->
+    <div class="tab-pane" id="tools-pane">
+      <div id="tools-selector">
+        <div class="tools-sel-title">PANELS</div>
+        <button class="panel-btn" data-panel="interactiveFretboard">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="2" y="7" width="20" height="10" rx="1"/>
+            <line x1="6" y1="7" x2="6" y2="17"/><line x1="10" y1="7" x2="10" y2="17"/>
+            <line x1="14" y1="7" x2="14" y2="17"/><line x1="18" y1="7" x2="18" y2="17"/>
+            <circle cx="8" cy="12" r="1.5" fill="currentColor"/>
+          </svg>
+          <span>Fretboard</span>
+        </button>
+        <button class="panel-btn active" data-panel="chordLib">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Chord Library</span>
+        </button>
+        <button class="panel-btn" data-panel="scaleExplorer">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h18M3 6h18M3 18h18"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="14" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg>
+          <span>Scale Explorer</span>
+        </button>
+        <button class="panel-btn" data-panel="trainer">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3M8 22h8"/></svg>
+          <span>Fretboard Trainer</span>
+          <span class="panel-mic-badge">🎤</span>
+        </button>
+        <button class="panel-btn" data-panel="earTraining">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          <span>Ear Training</span>
+        </button>
+        <button class="panel-btn" data-panel="cof">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+          <span>Circle of Fifths</span>
+        </button>
+        <button class="panel-btn" data-panel="tuner">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="12" x2="15" y2="15"/></svg>
+          <span>Tuner</span>
+          <span class="panel-mic-badge">🎤</span>
+        </button>
+        <button class="panel-btn" data-panel="chordPractice">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <span>Chord Practice</span>
+          <span class="panel-mic-badge">🎤</span>
+        </button>
+      </div>
+
+      <div id="tools-content">
+        <div class="panel-pane" id="panel-interactiveFretboard"></div>
+        <div class="panel-pane active" id="panel-chordLib"></div>
+        <div class="panel-pane" id="panel-scaleExplorer"></div>
+        <div class="panel-pane" id="panel-trainer"></div>
+        <div class="panel-pane" id="panel-earTraining"></div>
+        <div class="panel-pane" id="panel-cof"></div>
+        <div class="panel-pane" id="panel-tuner"></div>
+        <div class="panel-pane" id="panel-chordPractice"></div>
+      </div>
+    </div>
+
+    <!-- Practice -->
+    <div class="tab-pane" id="practice-pane"></div>
+
+    <!-- Profile -->
+    <div class="tab-pane" id="profile-pane"></div>
+
+  </div><!-- /tabs -->
+
+</div><!-- /app -->
+
+<!-- ── Metronome popover ─────────────────────────────────── -->
+<div id="metro-popover">
+  <div class="metro-title">METRONOME</div>
+  <div class="metro-beats">
+    <div class="metro-beat-dot accent"></div>
+    <div class="metro-beat-dot"></div>
+    <div class="metro-beat-dot"></div>
+    <div class="metro-beat-dot"></div>
+  </div>
+  <div class="metro-bpm-row">
+    <button class="metro-bpm-btn" id="metro-minus">−</button>
+    <div class="metro-bpm-display">
+      <span class="metro-bpm-number" id="metro-bpm">120</span>
+      <span class="metro-bpm-label">BPM</span>
+    </div>
+    <button class="metro-bpm-btn" id="metro-plus">+</button>
+  </div>
+  <input type="range" class="metro-slider" id="metro-slider" min="40" max="240" value="120">
+  <div class="metro-presets">
+    <button class="metro-preset" data-bpm="60">60</button>
+    <button class="metro-preset" data-bpm="80">80</button>
+    <button class="metro-preset" data-bpm="100">100</button>
+    <button class="metro-preset active" data-bpm="120">120</button>
+    <button class="metro-preset" data-bpm="140">140</button>
+    <button class="metro-preset" data-bpm="160">160</button>
+  </div>
+  <button class="metro-play-btn" id="metro-play">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+  </button>
+</div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>

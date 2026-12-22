@@ -65,9 +65,6 @@ function _getScalePositions(root, scale) {
 // Resolve a Roman numeral degree in a key to { root, type }
 function _degreeToChord(degree, key) {
   const majorIntervals = [0, 2, 4, 5, 7, 9, 11]; // major scale intervals
-  const minorIntervals = [0, 2, 3, 5, 7, 8, 10]; // natural minor
-  const majorTypes = ['maj', 'min', 'min', 'maj', 'maj', 'min', 'dim'];
-  const minorTypes = ['min', 'dim', 'maj', 'min', 'min', 'maj', 'maj'];
 
   const keyPc = pcIndex(key);
 
@@ -93,12 +90,11 @@ function _degreeToChord(degree, key) {
   const idx = romanMap[degUpper];
   if (idx === undefined) return { root: key, type: 'maj' };
 
-  const intervals = isMinor ? minorIntervals : majorIntervals;
-  const types = isMinor ? minorTypes : majorTypes;
-
-  const rootPc = (keyPc + intervals[idx] + semitoneOffset + 120) % 12;
+  // Flats are written out (bVI, bVII), so roots always count from the major scale;
+  // upper case means major and lower case means minor.
+  const rootPc = (keyPc + majorIntervals[idx] + semitoneOffset + 120) % 12;
   const root = spellNote(key, rootPc - keyPc, idx);
-  const type = forceType ?? (isMinor ? types[idx] : majorTypes[idx]);
+  const type = forceType ?? (!isMinor ? 'maj' : idx === 6 ? 'dim' : 'min');
 
   return { root, type };
 }

@@ -10,7 +10,11 @@ const K = {
   earScore:        'fb_ear_score',
 };
 
-function today() { return new Date().toISOString().slice(0, 10); }
+// The user's own calendar day, not the UTC one
+function today() {
+  const d = new Date(), pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
 function load(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
   catch { return fallback; }
@@ -45,7 +49,7 @@ export const Progress = {
   _touchStreak() {
     const t = today();
     const s = this.streak();
-    if (s.lastDate === t) return;
+    if (s.lastDate >= t) return; // later than today only if an older version saved the UTC day
     const diff = s.lastDate
       ? (new Date(t) - new Date(s.lastDate)) / 86400000
       : 999;

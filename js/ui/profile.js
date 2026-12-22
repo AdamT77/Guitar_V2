@@ -100,7 +100,7 @@ function _render() {
 
 function _fmtDate(iso) {
   try {
-    const d = new Date(iso);
+    const d = new Date(iso + 'T00:00'); // without a time it is read as UTC, the day before in the Americas
     return d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
   } catch { return iso; }
 }

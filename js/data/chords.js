@@ -55,6 +55,7 @@ const _eShape = {
   'maj7': {off:[0,2,1,1,0,0], fingers:[1,3,2,1,1,1]},
   'min7': {off:[0,2,0,0,0,0], fingers:[1,3,1,1,1,1]},
   'sus4': {off:[0,2,2,2,0,0], fingers:[1,2,3,4,1,1]},
+  '9':    {off:[0,2,0,1,0,2], fingers:[1,3,1,2,1,4]},
 };
 const _aShape = {
   'maj':  {off:[-1,0,2,2,2,0], fingers:[0,1,3,3,3,1]},
@@ -66,6 +67,9 @@ const _aShape = {
   'sus4': {off:[-1,0,2,2,3,0], fingers:[0,1,2,3,4,1]},
   'dim':  {off:[-1,0,1,2,1,-1],fingers:[0,1,2,4,3,0]},
   'aug':  {off:[-1,0,3,2,2,1], fingers:[0,1,4,2,3,1]},
+  'add9': {off:[-1,0,2,4,2,0], fingers:[0,1,2,4,3,1]},
+  '6':    {off:[-1,0,2,2,2,2], fingers:[0,1,3,3,3,3]},
+  'm6':   {off:[-1,0,2,2,1,2], fingers:[0,1,3,3,2,4]},
 };
 
 function buildFromTemplate(rootStringIdx, rootPc, tpl) {

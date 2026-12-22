@@ -36,7 +36,7 @@ function _render() {
         <div class="stat-label">Lessons done</div>
       </div>
       <div class="stat-card">
-        <div class="stat-value">${tools}<span class="stat-suffix">/6</span></div>
+        <div class="stat-value">${tools}<span class="stat-suffix">/8</span></div>
         <div class="stat-label">Tools explored</div>
       </div>
       <div class="stat-card">

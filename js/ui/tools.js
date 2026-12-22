@@ -7,6 +7,7 @@ import { initEarTraining }      from './panels/earTraining.js';
 import { initTuner,             pauseTuner,         resumeTuner         } from './panels/tuner.js';
 import { initChordPractice,     pauseChordPractice                      } from './panels/chordPractice.js';
 import { initInteractiveFretboard } from './panels/interactiveFretboard.js';
+import { Progress } from '../logic/progress.js';
 
 const PAUSE  = { trainer: pauseTrainer, tuner: pauseTuner, chordPractice: pauseChordPractice };
 const RESUME = { trainer: resumeTrainer, tuner: resumeTuner };
@@ -31,10 +32,11 @@ export function initTools() {
     btn.addEventListener('click', () => switchPanel(btn.dataset.panel));
   });
 
-  switchPanel('chordLib');
+  switchPanel('chordLib', false);
 }
 
-export function switchPanel(id) {
+export function switchPanel(id, track = true) {
+  if (track) Progress.markToolUsed(id);
   // Pause the panel we're leaving
   if (_activePanel && _activePanel !== id) {
     PAUSE[_activePanel]?.();

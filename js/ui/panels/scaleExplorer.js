@@ -3,7 +3,6 @@ import { kScaleRoots, kScaleTypes } from '../../data/scales.js';
 import { scaleFretboard, scaleNotes, kScaleFormulaText } from '../../data/music.js';
 import { scaleTriads } from '../../data/theory.js';
 import { drawScale } from '../draw.js';
-import { Progress } from '../../logic/progress.js';
 import { playHz, fretHz } from '../../logic/audio.js';
 
 // drawScale constants (must match draw.js)
@@ -59,7 +58,6 @@ export function initScaleExplorer() {
 
 function _render() {
   _stopPlay();
-  Progress.markToolUsed('scales');
   const canvas = document.getElementById('se-canvas');
   _board = scaleFretboard(_root, _type, 15);
   drawScale(canvas.getContext('2d'), _board, { fretCount: 15 });

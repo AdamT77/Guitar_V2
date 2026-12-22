@@ -42,7 +42,10 @@ export const Progress = {
     set.add(tool);
     save(K.toolsUsed, [...set]);
   },
-  toolsUsed() { return new Set(load(K.toolsUsed, [])); },
+  toolsUsed() {
+    const oldNames = { chords:'chordLib', scales:'scaleExplorer', circle:'cof' };
+    return new Set(load(K.toolsUsed, []).map(id => oldNames[id] ?? id));
+  },
 
   // Streak
   streak() {

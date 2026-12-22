@@ -2,7 +2,6 @@
 import { kChordRoots, kChordTypes, kTypeLabel, getVoicing, getAllVoicings } from '../../data/chords.js';
 import { chordNotes } from '../../data/music.js';
 import { drawChord } from '../draw.js';
-import { Progress } from '../../logic/progress.js';
 import { playHz } from '../../logic/audio.js';
 
 let _root = 'C', _type = 'maj';
@@ -70,7 +69,6 @@ export function initChordLib() {
 }
 
 function _renderGrid() {
-  Progress.markToolUsed('chords');
   const grid = document.getElementById('cl-grid');
   grid.innerHTML = kChordTypes.map(t => `
     <div class="chord-card" data-type="${t}" title="${_root}${kTypeLabel[t]??t}">

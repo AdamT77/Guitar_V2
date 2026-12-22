@@ -45,7 +45,11 @@ export const Progress = {
   toolsUsed() { return new Set(load(K.toolsUsed, [])); },
 
   // Streak
-  streak() { return load(K.streak, { count: 0, lastDate: '' }); },
+  streak() {
+    const s = load(K.streak, { count: 0, lastDate: '' });
+    const missed = s.lastDate && (new Date(today()) - new Date(s.lastDate)) / 86400000 > 1;
+    return missed ? { count: 0, lastDate: s.lastDate } : s;
+  },
   _touchStreak() {
     const t = today();
     const s = this.streak();

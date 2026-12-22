@@ -115,6 +115,7 @@ export function initTrainer() {
 
   document.querySelectorAll('.trainer-mode-btn').forEach(btn => {
     btn.addEventListener('click', () => {
+      _cancelSpeedRound();
       _mode = btn.dataset.mode;
       document.querySelectorAll('.trainer-mode-btn').forEach(b => {
         b.style.borderColor = '';
@@ -254,7 +255,16 @@ function _pickTarget() {
   _hintTimeout = setTimeout(_showHint, 8000);
 }
 
+// Drop a running round and put its panel back to the start
+function _cancelSpeedRound() {
+  if (!_speedTimer) return;
+  clearInterval(_speedTimer); _speedTimer = null;
+  document.getElementById('trainer-speed-timer').textContent  = '30';
+  document.getElementById('trainer-speed-status').textContent = 'Press Start to begin';
+}
+
 function _startSpeedRound() {
+  clearInterval(_speedTimer);
   _speedCorrect = 0;
   let remaining = 30;
   document.getElementById('trainer-speed-timer').textContent = '30';
@@ -307,8 +317,10 @@ function _resetSession() {
 
 export function pauseTrainer() {
   _active = false;
-  clearInterval(_speedTimer); _speedTimer = null;
+  _cancelSpeedRound();
   clearTimeout(_feedbackTimeout); _feedbackTimeout = null;
+  // The cleared timeout would have moved on from a note that was just matched
+  if (_waitingForRelease) { _waitingForRelease = false; _pickTarget(); }
   clearTimeout(_hintTimeout);    _hintTimeout = null;
 }
 

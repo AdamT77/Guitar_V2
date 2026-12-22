@@ -29,6 +29,7 @@ let _waitingForRelease = false;
 let _feedbackTimeout = null;
 let _hintTimeout = null;
 let _lastWrongNote = null;
+let _ringing = null;         // the note just matched, while the string still sounds
 let _targetMissed = false;   // the first answer to each target is the one that counts
 let _wrongFrames = 0;        // a wrong note must last a moment, so pick noise is not an answer
 
@@ -165,6 +166,7 @@ async function _enableMic() {
 
   PitchEngine.on('pitch', e => {
     if (!_active) return;
+    if (e.note !== _ringing) _ringing = null;
     const detectedEl = document.getElementById('trainer-detected');
     const feedbackEl = document.getElementById('trainer-feedback');
     const needle     = document.getElementById('trainer-cents-needle');
@@ -180,7 +182,7 @@ async function _enableMic() {
         if (e.note === _targetNote) {
           _lastWrongNote = null;
           _onMatch();
-        } else if (++_wrongFrames >= 4 && e.note !== _lastWrongNote) {
+        } else if (_ringing === null && ++_wrongFrames >= 4 && e.note !== _lastWrongNote) {
           _lastWrongNote = e.note;
           if (!_targetMissed) {
             _targetMissed = true;
@@ -207,6 +209,7 @@ async function _enableMic() {
 
 function _onMatch() {
   _waitingForRelease = true;
+  _ringing = _targetNote;
   if (!_targetMissed) {
     _score.correct++;
     _score.total++;

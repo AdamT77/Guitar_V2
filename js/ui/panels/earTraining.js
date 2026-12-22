@@ -155,7 +155,7 @@ function _playQuestion() {
   const now = _ctx.currentTime + 0.05;
 
   if (_mode === 'interval') {
-    const semis = INTERVALS_BASIC.indexOf(_answer);
+    const semis = INTERVALS_BASIC.indexOf(_answer) + 1; // the list starts at m2, one semitone
     const hi = _rootHz * Math.pow(2, semis / 12);
     play(_rootHz, now);
     play(hi, now + 0.7);

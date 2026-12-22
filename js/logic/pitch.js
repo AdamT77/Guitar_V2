@@ -2,8 +2,10 @@
 // Fires CustomEvents on _emitter: 'pitch' {note, cents, hz, clarity}
 // No DOM references — caller handles UI
 
-import { PitchDetector } from 'https://cdn.jsdelivr.net/npm/pitchy@4/+esm';
 import { kSharp } from '../data/music.js';
+
+// Loaded when the microphone is first used, so the app still opens without the CDN
+let PitchDetector = null;
 
 const _emitter = new EventTarget();
 let _stream = null;
@@ -68,6 +70,13 @@ export const PitchEngine = {
   async start() {
     if (_active) return { ok: true };
     const request = ++_request;
+
+    try {
+      PitchDetector ??= (await import('https://cdn.jsdelivr.net/npm/pitchy@4/+esm')).PitchDetector;
+    } catch {
+      return { ok: false, error: 'Pitch detection could not load. Check your connection, then try again.' };
+    }
+    if (request !== _request) return { ok: false, cancelled: true };
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });

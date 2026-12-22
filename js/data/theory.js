@@ -12,7 +12,7 @@ const kSig = {
   'Db':-5,'Ab':-4,'Eb':-3,'Bb':-2,'F':-1,
 };
 const kMinorSig = {
-  'Am':0,'Em':1,'Bm':2,'F#m':3,'C#m':4,'G#m':5,'Ebm':6,
+  'Am':0,'Em':1,'Bm':2,'F#m':3,'C#m':4,'G#m':5,'Ebm':-6,
   'Bbm':-5,'Fm':-4,'Cm':-3,'Gm':-2,'Dm':-1,
 };
 

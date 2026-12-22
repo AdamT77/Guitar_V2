@@ -135,7 +135,7 @@ function _finishSession() {
   _renderSteps();
   // Brief celebration
   document.getElementById('session-start-btn').textContent = '✓ Session complete!';
-  setTimeout(() => { document.getElementById('session-start-btn').textContent = 'Start session'; }, 3000);
+  setTimeout(() => { if (!_running) document.getElementById('session-start-btn').textContent = 'Start session'; }, 3000);
 }
 
 function _fmtTime(s) {

@@ -231,6 +231,7 @@ function _stopTuner() {
 
 async function _enableMic() {
   const result = await PitchEngine.start();
+  if (result.cancelled) return;
   if (!result.ok) { alert(`Mic error: ${result.error}`); return; }
 
   document.getElementById('tuner-mic-prompt').style.display = 'none';
@@ -308,8 +309,9 @@ async function _enableMic() {
 
 export function pauseTuner() {
   _active = false;
+  PitchEngine.stop();
 }
 
 export function resumeTuner() {
-  if (_micEnabled) _active = true;
+  if (_micEnabled) PitchEngine.start().then(r => { if (r.ok) _active = true; });
 }

@@ -12,6 +12,7 @@ let _analyser = null;
 let _rafId = null;
 let _detector = null;
 let _active = false;
+let _request = 0; // stop() cancels a start() that is still waiting for permission
 
 // Stability filter: require 2 consecutive frames of same MIDI note.
 // Filters voice/transient sounds — guitar notes are very stable.
@@ -66,9 +67,15 @@ export const PitchEngine = {
 
   async start() {
     if (_active) return { ok: true };
+    const request = ++_request;
 
     try {
-      _stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      if (request !== _request) {
+        stream.getTracks().forEach(t => t.stop());
+        return { ok: false, cancelled: true };
+      }
+      _stream = stream;
     } catch {
       return { ok: false, error: 'Microphone permission denied' };
     }
@@ -85,6 +92,7 @@ export const PitchEngine = {
   },
 
   stop() {
+    _request++;
     _active = false;
     cancelAnimationFrame(_rafId);
     _stream?.getTracks().forEach(t => t.stop());

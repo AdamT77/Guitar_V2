@@ -13,6 +13,10 @@ const RESUME = { trainer: resumeTrainer, tuner: resumeTuner };
 
 let _activePanel = null;
 
+// Called when the Tools tab is left and entered, so the microphone is not left on
+export function pauseTools()  { PAUSE[_activePanel]?.(); }
+export function resumeTools() { RESUME[_activePanel]?.(); }
+
 export function initTools() {
   initInteractiveFretboard();
   initChordLib();

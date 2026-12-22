@@ -238,6 +238,7 @@ async function _startListen(secs) {
   _setBarFill(0);
 
   const res = await PitchEngine.start();
+  if (res.cancelled) return;
   if (!res.ok) { _setResult('⚠ ' + res.error); return; }
 
   _listening = true;
@@ -439,4 +440,5 @@ function _reset() {
 export function pauseChordPractice() {
   _stopListen();
   _stopSpeedRound();
+  PitchEngine.stop();
 }

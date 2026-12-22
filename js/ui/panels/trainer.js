@@ -154,6 +154,7 @@ function _showHint() {
 
 async function _enableMic() {
   const result = await PitchEngine.start();
+  if (result.cancelled) return;
   if (!result.ok) { alert(`Mic error: ${result.error}`); return; }
 
   document.getElementById('trainer-mic-prompt').style.display = 'none';
@@ -317,6 +318,7 @@ function _resetSession() {
 
 export function pauseTrainer() {
   _active = false;
+  PitchEngine.stop();
   _cancelSpeedRound();
   clearTimeout(_feedbackTimeout); _feedbackTimeout = null;
   // The cleared timeout would have moved on from a note that was just matched
@@ -325,5 +327,5 @@ export function pauseTrainer() {
 }
 
 export function resumeTrainer() {
-  if (_micEnabled) _active = true;
+  if (_micEnabled) PitchEngine.start().then(r => { if (r.ok) _active = true; });
 }

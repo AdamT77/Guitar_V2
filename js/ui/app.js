@@ -40,6 +40,9 @@ export function activateTab(id) {
   document.querySelectorAll('.tab-pane').forEach(p => {
     p.classList.toggle('active', p.id === `${id}-pane`);
   });
+  // Both show progress that other tabs change
+  if (id === 'profile')  initProfile();
+  if (id === 'practice') document.getElementById('streak-num').textContent = Progress.streak().count;
 }
 
 // ── Fretboard strip ───────────────────────────────────────────────

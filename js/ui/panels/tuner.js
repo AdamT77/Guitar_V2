@@ -48,6 +48,7 @@ const TUNINGS = {
 
 let _active = false;
 let _micEnabled = false;
+let _subscribed = false;
 let _selectedIdx = null;
 let _currentTuning = 'Standard';
 let _strings = TUNINGS['Standard'];
@@ -237,6 +238,8 @@ async function _enableMic() {
   _active = true;
   _micEnabled = true;
 
+  if (_subscribed) return;
+  _subscribed = true;
   PitchEngine.on('pitch', e => {
     if (!_active || _selectedIdx === null) return;
 

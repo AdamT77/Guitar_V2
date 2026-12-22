@@ -53,7 +53,11 @@ export const Progress = {
   },
 
   // Practice minutes
-  addPracticeMinutes(n) { save(K.practiceMinutes, (load(K.practiceMinutes, 0) | 0) + n); },
+  addPracticeMinutes(n) {
+    if (n <= 0) return;
+    save(K.practiceMinutes, (load(K.practiceMinutes, 0) | 0) + n);
+    this._touchStreak();
+  },
   practiceMinutes()     { return load(K.practiceMinutes, 0); },
 
   // Trainer scores

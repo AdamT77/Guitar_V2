@@ -837,6 +837,7 @@ function _wireEvents(wrap) {
   // Scales: root
   wrap.querySelector('#ifb-scale-root').addEventListener('change', e => {
     _s.scales.root = e.target.value;
+    _updatePosLabel(wrap, _getScalePositions(_s.scales.root, _s.scales.scale));
     _draw();
   });
 
@@ -844,6 +845,7 @@ function _wireEvents(wrap) {
   wrap.querySelector('#ifb-scale-type').addEventListener('change', e => {
     _s.scales.scale = e.target.value;
     _s.scales.posIdx = 0;
+    _updatePosLabel(wrap, _getScalePositions(_s.scales.root, _s.scales.scale));
     _draw();
   });
 
@@ -873,6 +875,7 @@ function _wireEvents(wrap) {
   wrap.querySelector('#ifb-chord-root').addEventListener('change', e => {
     _s.chords.root = e.target.value;
     _s.chords.voicingIdx = 0;
+    _syncControls();
     _draw();
   });
 
@@ -880,6 +883,7 @@ function _wireEvents(wrap) {
   wrap.querySelector('#ifb-chord-type').addEventListener('change', e => {
     _s.chords.type = e.target.value;
     _s.chords.voicingIdx = 0;
+    _syncControls();
     _draw();
   });
 

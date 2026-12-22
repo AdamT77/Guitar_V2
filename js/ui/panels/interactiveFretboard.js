@@ -1,5 +1,5 @@
 // Interactive Fretboard — flagship tool panel
-import { pcIndex, scalePCs, usesFlats, noteName, kSharp } from '../../data/music.js';
+import { pcIndex, scalePCs, scaleNotes, chordNotes, noteLabels, spellNote, noteName, kSharp } from '../../data/music.js';
 import { kPcColors, noteColor } from '../../data/noteColors.js';
 import { getAllVoicings } from '../../data/chords.js';
 import { kProgDegrees } from '../../data/styles.js';
@@ -70,7 +70,6 @@ function _degreeToChord(degree, key) {
   const minorTypes = ['min', 'dim', 'maj', 'min', 'min', 'maj', 'maj'];
 
   const keyPc = pcIndex(key);
-  const flats = usesFlats(key);
 
   // Parse degree: handle i/I, ii/II, bVII, etc.
   let deg = degree;
@@ -98,7 +97,7 @@ function _degreeToChord(degree, key) {
   const types = isMinor ? minorTypes : majorTypes;
 
   const rootPc = (keyPc + intervals[idx] + semitoneOffset + 120) % 12;
-  const root = noteName(rootPc, flats);
+  const root = spellNote(key, rootPc - keyPc, idx);
   const type = forceType ?? (isMinor ? types[idx] : majorTypes[idx]);
 
   return { root, type };
@@ -146,7 +145,7 @@ function _getMarkers() {
     const { root, scale, singlePos, posIdx } = _s.scales;
     const pcs = scalePCs(root, scale);
     const rootPc = pcIndex(root);
-    const flats = usesFlats(root);
+    const labels = noteLabels(scaleNotes(root, scale));
 
     let noteSet;
     if (singlePos) {
@@ -170,7 +169,7 @@ function _getMarkers() {
       markers.push({
         string: n.s, fret: n.f,
         color: kPcColors[pc],
-        label: noteName(pc, flats),
+        label: labels[pc],
         isRoot: pc === rootPc,
         style: 'filled',
       });
@@ -181,7 +180,7 @@ function _getMarkers() {
     const voicing = voicings[voicingIdx % voicings.length];
     if (voicing) {
       const rootPc = pcIndex(root);
-      const flats = usesFlats(root);
+      const labels = noteLabels(chordNotes(root, type));
       const base = voicing.base ?? 0;
       for (let s = 0; s < STRINGS; s++) {
         const rawFret = voicing.frets[s];
@@ -191,7 +190,7 @@ function _getMarkers() {
         markers.push({
           string: s, fret: actualFret,
           color: kPcColors[pc],
-          label: noteName(pc, flats),
+          label: labels[pc],
           isRoot: pc === rootPc,
           style: actualFret === 0 ? 'open' : 'filled',
         });
@@ -206,7 +205,7 @@ function _getMarkers() {
     const voicing = voicings[0];
     if (voicing) {
       const rootPc = pcIndex(root);
-      const flats = usesFlats(key);
+      const labels = noteLabels(chordNotes(root, type));
       for (let s = 0; s < STRINGS; s++) {
         const rawFret = voicing.frets[s];
         if (rawFret < 0) continue;
@@ -214,7 +213,7 @@ function _getMarkers() {
         markers.push({
           string: s, fret: rawFret,
           color: kPcColors[pc],
-          label: noteName(pc, flats),
+          label: labels[pc],
           isRoot: pc === rootPc,
           style: rawFret === 0 ? 'open' : 'filled',
         });

@@ -95,9 +95,9 @@ export const Metronome = {
 
   toggle() { _playing ? this.stop() : this.start(); },
 
+  // The scheduler reads _bpm for every beat, so a running metronome follows the new tempo
   setBpm(v) {
     _bpm = Math.min(240, Math.max(40, v | 0));
-    if (_playing) { this.stop(); this.start(); }
     return _bpm;
   },
 

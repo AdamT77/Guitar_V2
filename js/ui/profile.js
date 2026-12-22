@@ -93,7 +93,7 @@ function _render() {
   document.getElementById('reset-btn').addEventListener('click', () => {
     if (confirm('Reset all progress? This cannot be undone.')) {
       Progress.reset();
-      _render();
+      location.reload(); // the course ticks and trainer scores are drawn from the old data
     }
   });
 }

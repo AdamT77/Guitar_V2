@@ -238,8 +238,8 @@ async function _startListen(secs) {
   _setBarFill(0);
 
   const res = await PitchEngine.start();
-  if (res.cancelled) return;
-  if (!res.ok) { _setResult('⚠ ' + res.error); return; }
+  if (res.cancelled) return false;
+  if (!res.ok) { _setResult('⚠ ' + res.error); return false; }
 
   _listening = true;
   if (btn) { btn.textContent = '⏹ Stop'; btn.style.borderColor = 'var(--amber)'; }
@@ -254,6 +254,7 @@ async function _startListen(secs) {
     _stopListen();
     _showResult();
   }, listenSecs * 1000);
+  return true;
 }
 
 function _stopListen() {
@@ -303,6 +304,7 @@ function _showResult() {
     // Auto-advance after brief flash if round still running
     if (_speedRunning && _speedRemaining > 0) {
       setTimeout(() => {
+        if (!_speedRunning || _speedRemaining <= 0) return;
         _nextChord();
         _startListen(LISTEN_SPEED);
       }, 350);
@@ -344,6 +346,10 @@ async function _startSpeedRound() {
   document.getElementById('cp-game-bar').style.transition = 'width 1s linear';
   document.getElementById('cp-game-bar').style.width = '100%';
 
+  // Start the clock only once the microphone is listening
+  _nextChord();
+  if (!(await _startListen(LISTEN_SPEED)) || !_speedRunning) { _stopSpeedRound(); return; }
+
   // Tick every second
   _speedTick = setInterval(() => {
     _speedRemaining--;
@@ -357,9 +363,6 @@ async function _startSpeedRound() {
       _showSpeedEnd();
     }
   }, 1000);
-
-  _nextChord();
-  await _startListen(LISTEN_SPEED);
 }
 
 function _stopSpeedRound() {

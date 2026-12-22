@@ -35,9 +35,9 @@ function _tick() {
   _analyser.getFloatTimeDomainData(buf);
   const [hz, clarity] = _detector.findPitch(buf, _ctx.sampleRate);
 
-  // Guitar range: low E2 (82 Hz) to ~24th fret high e (1318 Hz).
+  // Guitar range: low C2 of Drop C (65 Hz) to ~24th fret high e (1318 Hz).
   // Clarity 0.92+ filters most voice/breath (guitar plucks typically score 0.94+).
-  if (clarity > 0.92 && hz > 75 && hz < 1350) {
+  if (clarity > 0.92 && hz > 60 && hz < 1350) {
     const info = hzToNote(hz);
     if (info) {
       if (info.midi === _stableMidi) {

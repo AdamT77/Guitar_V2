@@ -29,6 +29,8 @@ let _waitingForRelease = false;
 let _feedbackTimeout = null;
 let _hintTimeout = null;
 let _lastWrongNote = null;
+let _targetMissed = false;   // the first answer to each target is the one that counts
+let _wrongFrames = 0;        // a wrong note must last a moment, so pick noise is not an answer
 
 export function initTrainer() {
   const pane = document.getElementById('panel-trainer');
@@ -176,8 +178,15 @@ async function _enableMic() {
         if (e.note === _targetNote) {
           _lastWrongNote = null;
           _onMatch();
-        } else if (e.note !== _lastWrongNote) {
+        } else if (++_wrongFrames >= 4 && e.note !== _lastWrongNote) {
           _lastWrongNote = e.note;
+          if (!_targetMissed) {
+            _targetMissed = true;
+            _score.total++;
+            Progress.recordTrainer(false);
+            _updateSessionDisplay();
+            _updateAlltimeDisplay();
+          }
           feedbackEl.textContent = `✗  ${e.note}`;
           feedbackEl.style.color = 'var(--red)';
           _showHint();
@@ -196,10 +205,12 @@ async function _enableMic() {
 
 function _onMatch() {
   _waitingForRelease = true;
-  _score.correct++;
-  _score.total++;
+  if (!_targetMissed) {
+    _score.correct++;
+    _score.total++;
+    Progress.recordTrainer(true);
+  }
   clearTimeout(_hintTimeout);
-  Progress.recordTrainer(true);
   _updateSessionDisplay();
   _updateAlltimeDisplay();
   playCorrect();
@@ -220,6 +231,8 @@ function _onMatch() {
 function _pickTarget() {
   clearTimeout(_hintTimeout);
   _lastWrongNote = null;
+  _targetMissed = false;
+  _wrongFrames = 0;
   const noteIndex = Math.floor(Math.random() * 12);
   _targetNote = kSharp[noteIndex];
   const positions = _fretPositions(noteIndex);

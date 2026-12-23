@@ -36,7 +36,7 @@ function _render() {
         <div class="stat-label">Lessons done</div>
       </div>
       <div class="stat-card">
-        <div class="stat-value">${tools}<span class="stat-suffix">/6</span></div>
+        <div class="stat-value">${tools}<span class="stat-suffix">/8</span></div>
         <div class="stat-label">Tools explored</div>
       </div>
       <div class="stat-card">
@@ -93,14 +93,14 @@ function _render() {
   document.getElementById('reset-btn').addEventListener('click', () => {
     if (confirm('Reset all progress? This cannot be undone.')) {
       Progress.reset();
-      _render();
+      location.reload(); // the course ticks and trainer scores are drawn from the old data
     }
   });
 }
 
 function _fmtDate(iso) {
   try {
-    const d = new Date(iso);
+    const d = new Date(iso + 'T00:00'); // without a time it is read as UTC, the day before in the Americas
     return d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
   } catch { return iso; }
 }

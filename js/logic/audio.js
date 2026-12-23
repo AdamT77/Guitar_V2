@@ -212,16 +212,11 @@ export function playWrong() {
 
 // Parse "Dm", "G7", "Bdim", "Cmaj7" → { root, type } matching kChordIntervals keys
 export function parseChord(name) {
-  const ROOTS = ['C#','Db','D#','Eb','F#','Gb','G#','Ab','A#','Bb','C','D','E','F','G','A','B'];
   const TYPE_MAP = {
     '':'maj','m':'min','maj7':'maj7','m7':'min7','7':'7',
     'dim':'dim','aug':'aug','sus2':'sus2','sus4':'sus4',
     '9':'9','add9':'add9','6':'6','m6':'m6',
   };
-  for (const r of ROOTS) {
-    if (name.startsWith(r)) {
-      return { root: r, type: TYPE_MAP[name.slice(r.length)] ?? 'maj' };
-    }
-  }
-  return null;
+  const match = name.match(/^([A-G](?:##|bb|#|b)?)(.*)$/);
+  return match && { root: match[1], type: TYPE_MAP[match[2]] ?? 'maj' };
 }

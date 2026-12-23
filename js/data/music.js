@@ -60,12 +60,30 @@ export const kChordIntervals = {
   'm6':   [0,3,7,9],
 };
 
+// Letter-based spelling: each scale or chord degree gets its own letter, so C minor
+// has Eb (not D#) and F# major has E# (not F).
+const kLetters = ['C','D','E','F','G','A','B'], kNaturals = [0,2,4,5,7,9,11];
+// Which letter (0 = root letter) each tone uses, for scales that do not have 7 notes.
+const kScaleDegrees = {
+  'pentatonic major': [0,1,2,4,5],
+  'pentatonic minor': [0,2,3,4,6],
+  'blues':            [0,2,3,4,4,6],
+  'whole tone':       [0,1,2,3,4,6],
+  'diminished':       [0,1,2,3,4,5,5,6],
+};
+const kSemitoneDegree = { 0:0, 2:1, 3:2, 4:2, 5:3, 6:4, 7:4, 8:4, 9:5, 10:6, 11:6, 14:1 };
+
 const kFlatKeys = ['F','Bb','Eb','Ab','Db','Gb','Cb','Dm','Gm','Cm','Fm','Bbm','Ebm'];
 
 export function pcIndex(note) {
   let i = kSharp.indexOf(note);
   if (i >= 0) return i;
-  return kFlat.indexOf(note);
+  i = kFlat.indexOf(note);
+  if (i >= 0) return i;
+  // E#, Cb, F## and similar, which correct spelling needs in some keys
+  const match = String(note).match(/^([A-G])([#b]+)$/);
+  if (!match) return -1;
+  return (kNaturals[kLetters.indexOf(match[1])] + [...match[2]].reduce((n, a) => n + (a === '#' ? 1 : -1), 0) + 24) % 12;
 }
 
 export function noteName(pc, useFlats) {
@@ -89,29 +107,41 @@ export function scalePCs(root, type) {
   return out;
 }
 
+// Name the note `semitones` above root, using the letter `degree` steps above the root letter
+export function spellNote(root, semitones, degree) {
+  const pc = pcIndex(root) + semitones;
+  const index = (kLetters.indexOf(root[0]) + degree) % 7;
+  const delta = ((pc - kNaturals[index]) % 12 + 18) % 12 - 6;
+  if (Math.abs(delta) > 2) return noteName(pc, usesFlats(root));
+  return kLetters[index] + (delta < 0 ? 'b'.repeat(-delta) : '#'.repeat(delta));
+}
+
 export function scaleNotes(root, type) {
-  const flats = usesFlats(root);
-  return scalePCs(root, type).map(pc => noteName(pc, flats));
+  const degrees = kScaleDegrees[type], rootPc = pcIndex(root);
+  return scalePCs(root, type).map((pc, i) => spellNote(root, pc - rootPc, degrees ? degrees[i] : i));
 }
 
 export function chordNotes(root, type) {
   const ivals = kChordIntervals[type] ?? kChordIntervals['maj'];
-  const start = pcIndex(root);
-  const flats = usesFlats(root);
-  return ivals.map(iv => noteName(start + iv, flats));
+  return ivals.map(iv => spellNote(root, iv, kSemitoneDegree[iv]));
+}
+
+// Pitch class -> spelled name, so a fretboard shows the same names as the note list
+export function noteLabels(names) {
+  return Object.fromEntries(names.map(n => [pcIndex(n), n]));
 }
 
 // Returns 6 rows (string 0=low E .. 5=high E), each with notes in scale
 export function scaleFretboard(root, type, frets = 12) {
   const pcs = scalePCs(root, type);
   const rootPc = pcIndex(root);
-  const flats = usesFlats(root);
+  const labels = noteLabels(scaleNotes(root, type));
   return kTuning.map(open => {
     const row = [];
     for (let f = 0; f <= frets; f++) {
       const pc = (open + f) % 12;
       if (pcs.includes(pc)) {
-        row.push({ fret: f, note: noteName(pc, flats), isRoot: pc === rootPc });
+        row.push({ fret: f, note: labels[pc], isRoot: pc === rootPc });
       }
     }
     return row;

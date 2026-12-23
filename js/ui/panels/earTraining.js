@@ -14,6 +14,7 @@ let _answered = false;
 let _choices = [];
 let _difficulty = 'easy';
 let _ctx = null;
+let _nextTimer = null;
 
 export function initEarTraining() {
   const pane = document.getElementById('panel-earTraining');
@@ -72,6 +73,7 @@ let _sessionCorrect = 0, _sessionTotal = 0;
 let _rootHz = 261.63; // C4
 
 function _nextQuestion() {
+  clearTimeout(_nextTimer);
   _answered = false;
   document.getElementById('ear-feedback').textContent = '';
   document.getElementById('ear-feedback').style.color = '';
@@ -96,7 +98,8 @@ function _nextQuestion() {
   _rootHz = 220 * Math.pow(2, Math.floor(Math.random() * 12) / 12); // A3–A3+11 semitones
 
   _renderChoices();
-  _playQuestion();
+  // Stay silent at page load and after the user has left this panel.
+  if (document.getElementById('panel-earTraining').offsetParent) _playQuestion();
 }
 
 function _renderChoices() {
@@ -134,7 +137,7 @@ function _checkAnswer(choice) {
   document.getElementById('ear-session').textContent = `${_sessionCorrect}/${_sessionTotal}`;
   _updateAlltimeDisplay();
 
-  setTimeout(_nextQuestion, 1500);
+  _nextTimer = setTimeout(_nextQuestion, 1500);
 }
 
 function _playQuestion() {
@@ -155,7 +158,7 @@ function _playQuestion() {
   const now = _ctx.currentTime + 0.05;
 
   if (_mode === 'interval') {
-    const semis = INTERVALS_BASIC.indexOf(_answer);
+    const semis = INTERVALS_BASIC.indexOf(_answer) + 1; // the list starts at m2, one semitone
     const hi = _rootHz * Math.pow(2, semis / 12);
     play(_rootHz, now);
     play(hi, now + 0.7);

@@ -2,8 +2,10 @@
 // Fires CustomEvents on _emitter: 'pitch' {note, cents, hz, clarity}
 // No DOM references — caller handles UI
 
-import { PitchDetector } from 'https://cdn.jsdelivr.net/npm/pitchy@4/+esm';
 import { kSharp } from '../data/music.js';
+
+// Loaded when the microphone is first used, so the app still opens without the CDN
+let PitchDetector = null;
 
 const _emitter = new EventTarget();
 let _stream = null;
@@ -12,6 +14,7 @@ let _analyser = null;
 let _rafId = null;
 let _detector = null;
 let _active = false;
+let _request = 0; // stop() cancels a start() that is still waiting for permission
 
 // Stability filter: require 2 consecutive frames of same MIDI note.
 // Filters voice/transient sounds — guitar notes are very stable.
@@ -35,9 +38,9 @@ function _tick() {
   _analyser.getFloatTimeDomainData(buf);
   const [hz, clarity] = _detector.findPitch(buf, _ctx.sampleRate);
 
-  // Guitar range: low E2 (82 Hz) to ~24th fret high e (1318 Hz).
+  // Guitar range: low C2 of Drop C (65 Hz) to ~24th fret high e (1318 Hz).
   // Clarity 0.92+ filters most voice/breath (guitar plucks typically score 0.94+).
-  if (clarity > 0.92 && hz > 75 && hz < 1350) {
+  if (clarity > 0.92 && hz > 60 && hz < 1350) {
     const info = hzToNote(hz);
     if (info) {
       if (info.midi === _stableMidi) {
@@ -66,9 +69,22 @@ export const PitchEngine = {
 
   async start() {
     if (_active) return { ok: true };
+    const request = ++_request;
 
     try {
-      _stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      PitchDetector ??= (await import('https://cdn.jsdelivr.net/npm/pitchy@4/+esm')).PitchDetector;
+    } catch {
+      return { ok: false, error: 'Pitch detection could not load. Check your connection, then try again.' };
+    }
+    if (request !== _request) return { ok: false, cancelled: true };
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      if (request !== _request) {
+        stream.getTracks().forEach(t => t.stop());
+        return { ok: false, cancelled: true };
+      }
+      _stream = stream;
     } catch {
       return { ok: false, error: 'Microphone permission denied' };
     }
@@ -85,6 +101,7 @@ export const PitchEngine = {
   },
 
   stop() {
+    _request++;
     _active = false;
     cancelAnimationFrame(_rafId);
     _stream?.getTracks().forEach(t => t.stop());

@@ -1,5 +1,5 @@
 // Interactive Fretboard — flagship tool panel
-import { pcIndex, scalePCs, usesFlats, noteName, kSharp } from '../../data/music.js';
+import { pcIndex, scalePCs, scaleNotes, chordNotes, noteLabels, spellNote, noteName, kSharp } from '../../data/music.js';
 import { kPcColors, noteColor } from '../../data/noteColors.js';
 import { getAllVoicings } from '../../data/chords.js';
 import { kProgDegrees } from '../../data/styles.js';
@@ -65,12 +65,8 @@ function _getScalePositions(root, scale) {
 // Resolve a Roman numeral degree in a key to { root, type }
 function _degreeToChord(degree, key) {
   const majorIntervals = [0, 2, 4, 5, 7, 9, 11]; // major scale intervals
-  const minorIntervals = [0, 2, 3, 5, 7, 8, 10]; // natural minor
-  const majorTypes = ['maj', 'min', 'min', 'maj', 'maj', 'min', 'dim'];
-  const minorTypes = ['min', 'dim', 'maj', 'min', 'min', 'maj', 'maj'];
 
   const keyPc = pcIndex(key);
-  const flats = usesFlats(key);
 
   // Parse degree: handle i/I, ii/II, bVII, etc.
   let deg = degree;
@@ -94,12 +90,11 @@ function _degreeToChord(degree, key) {
   const idx = romanMap[degUpper];
   if (idx === undefined) return { root: key, type: 'maj' };
 
-  const intervals = isMinor ? minorIntervals : majorIntervals;
-  const types = isMinor ? minorTypes : majorTypes;
-
-  const rootPc = (keyPc + intervals[idx] + semitoneOffset + 120) % 12;
-  const root = noteName(rootPc, flats);
-  const type = forceType ?? (isMinor ? types[idx] : majorTypes[idx]);
+  // Flats are written out (bVI, bVII), so roots always count from the major scale;
+  // upper case means major and lower case means minor.
+  const rootPc = (keyPc + majorIntervals[idx] + semitoneOffset + 120) % 12;
+  const root = spellNote(key, rootPc - keyPc, idx);
+  const type = forceType ?? (!isMinor ? 'maj' : idx === 6 ? 'dim' : 'min');
 
   return { root, type };
 }
@@ -146,7 +141,7 @@ function _getMarkers() {
     const { root, scale, singlePos, posIdx } = _s.scales;
     const pcs = scalePCs(root, scale);
     const rootPc = pcIndex(root);
-    const flats = usesFlats(root);
+    const labels = noteLabels(scaleNotes(root, scale));
 
     let noteSet;
     if (singlePos) {
@@ -170,7 +165,7 @@ function _getMarkers() {
       markers.push({
         string: n.s, fret: n.f,
         color: kPcColors[pc],
-        label: noteName(pc, flats),
+        label: labels[pc],
         isRoot: pc === rootPc,
         style: 'filled',
       });
@@ -181,7 +176,7 @@ function _getMarkers() {
     const voicing = voicings[voicingIdx % voicings.length];
     if (voicing) {
       const rootPc = pcIndex(root);
-      const flats = usesFlats(root);
+      const labels = noteLabels(chordNotes(root, type));
       const base = voicing.base ?? 0;
       for (let s = 0; s < STRINGS; s++) {
         const rawFret = voicing.frets[s];
@@ -191,7 +186,7 @@ function _getMarkers() {
         markers.push({
           string: s, fret: actualFret,
           color: kPcColors[pc],
-          label: noteName(pc, flats),
+          label: labels[pc],
           isRoot: pc === rootPc,
           style: actualFret === 0 ? 'open' : 'filled',
         });
@@ -206,7 +201,7 @@ function _getMarkers() {
     const voicing = voicings[0];
     if (voicing) {
       const rootPc = pcIndex(root);
-      const flats = usesFlats(key);
+      const labels = noteLabels(chordNotes(root, type));
       for (let s = 0; s < STRINGS; s++) {
         const rawFret = voicing.frets[s];
         if (rawFret < 0) continue;
@@ -214,7 +209,7 @@ function _getMarkers() {
         markers.push({
           string: s, fret: rawFret,
           color: kPcColors[pc],
-          label: noteName(pc, flats),
+          label: labels[pc],
           isRoot: pc === rootPc,
           style: rawFret === 0 ? 'open' : 'filled',
         });
@@ -842,6 +837,7 @@ function _wireEvents(wrap) {
   // Scales: root
   wrap.querySelector('#ifb-scale-root').addEventListener('change', e => {
     _s.scales.root = e.target.value;
+    _updatePosLabel(wrap, _getScalePositions(_s.scales.root, _s.scales.scale));
     _draw();
   });
 
@@ -849,6 +845,7 @@ function _wireEvents(wrap) {
   wrap.querySelector('#ifb-scale-type').addEventListener('change', e => {
     _s.scales.scale = e.target.value;
     _s.scales.posIdx = 0;
+    _updatePosLabel(wrap, _getScalePositions(_s.scales.root, _s.scales.scale));
     _draw();
   });
 
@@ -878,6 +875,7 @@ function _wireEvents(wrap) {
   wrap.querySelector('#ifb-chord-root').addEventListener('change', e => {
     _s.chords.root = e.target.value;
     _s.chords.voicingIdx = 0;
+    _syncControls();
     _draw();
   });
 
@@ -885,6 +883,7 @@ function _wireEvents(wrap) {
   wrap.querySelector('#ifb-chord-type').addEventListener('change', e => {
     _s.chords.type = e.target.value;
     _s.chords.voicingIdx = 0;
+    _syncControls();
     _draw();
   });
 

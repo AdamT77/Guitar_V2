@@ -1,5 +1,5 @@
 // Circle of Fifths data — no DOM references
-import { scaleNotes } from './music.js';
+import { scaleNotes, scalePCs } from './music.js';
 
 export const kMajors = ['C','G','D','A','E','B','F#','Db','Ab','Eb','Bb','F'];
 export const kMinors = ['Am','Em','Bm','F#m','C#m','G#m','Ebm','Bbm','Fm','Cm','Gm','Dm'];
@@ -12,7 +12,7 @@ const kSig = {
   'Db':-5,'Ab':-4,'Eb':-3,'Bb':-2,'F':-1,
 };
 const kMinorSig = {
-  'Am':0,'Em':1,'Bm':2,'F#m':3,'C#m':4,'G#m':5,'Ebm':6,
+  'Am':0,'Em':1,'Bm':2,'F#m':3,'C#m':4,'G#m':5,'Ebm':-6,
   'Bbm':-5,'Fm':-4,'Cm':-3,'Gm':-2,'Dm':-1,
 };
 
@@ -42,6 +42,21 @@ export function diatonic(root, isMinor) {
   const nums  = isMinor ? _minNumerals  : _majNumerals;
   const quals = isMinor ? _minQualities : _majQualities;
   return notes.map((n, i) => ({ numeral: nums[i], name: n + quals[i] }));
+}
+
+// Triads built on each degree of any 7-note scale, from the scale's own notes
+export function scaleTriads(root, type) {
+  const notes = scaleNotes(root, type), pcs = scalePCs(root, type);
+  const quals = { '4,7':'', '3,7':'m', '3,6':'dim', '4,8':'aug' };
+  return notes.map((n, i) => {
+    const above = k => (pcs[(i + k) % 7] - pcs[i] + 12) % 12;
+    const qual = quals[[above(2), above(4)]];
+    const numeral = _majNumerals[i].replace('°', '');
+    return {
+      numeral: { '':numeral.toUpperCase(), 'm':numeral.toLowerCase(), 'dim':numeral.toLowerCase() + '°', 'aug':numeral.toUpperCase() + '+' }[qual],
+      name: n + qual,
+    };
+  });
 }
 
 export function keyInfo(label) {

@@ -31,16 +31,16 @@ const _open = {
   'Gmaj7': {frets:[3,2,0,0,0,2],   fingers:[3,2,0,0,0,1]},
   'Amaj7': {frets:[-1,0,2,1,2,0],  fingers:[0,0,2,1,3,0]},
   'Emaj7': {frets:[0,2,1,1,0,0],   fingers:[0,3,1,2,0,0]},
-  'Em7':   {frets:[0,2,0,0,0,0],   fingers:[0,2,0,0,0,0]},
-  'Am7':   {frets:[-1,0,2,0,1,0],  fingers:[0,0,2,0,1,0]},
-  'Dm7':   {frets:[-1,-1,0,2,1,1], fingers:[0,0,0,2,1,1]},
+  'Emin7': {frets:[0,2,0,0,0,0],   fingers:[0,2,0,0,0,0]},
+  'Amin7': {frets:[-1,0,2,0,1,0],  fingers:[0,0,2,0,1,0]},
+  'Dmin7': {frets:[-1,-1,0,2,1,1], fingers:[0,0,0,2,1,1]},
   'Asus2': {frets:[-1,0,2,2,0,0],  fingers:[0,0,1,2,0,0]},
   'Dsus2': {frets:[-1,-1,0,2,3,0], fingers:[0,0,0,1,2,0]},
   'Esus4': {frets:[0,2,2,2,0,0],   fingers:[0,1,2,3,0,0]},
   'Asus4': {frets:[-1,0,2,2,3,0],  fingers:[0,0,1,2,3,0]},
   'Dsus4': {frets:[-1,-1,0,2,3,3], fingers:[0,0,0,1,3,4]},
   'Cadd9': {frets:[-1,3,2,0,3,0],  fingers:[0,3,2,0,4,0]},
-  'Dadd9': {frets:[-1,-1,0,2,3,0], fingers:[0,0,0,1,2,0]},
+  'Dadd9': {frets:[-1,5,4,2,3,0],  fingers:[0,4,3,1,2,0]},
   'Gadd9': {frets:[3,2,0,2,0,3],   fingers:[2,1,0,3,0,4]},
   'Aadd9': {frets:[-1,0,2,4,2,0],  fingers:[0,0,1,4,2,0]},
   'C6':    {frets:[-1,3,2,2,1,0],  fingers:[0,3,2,1,1,0]},
@@ -55,6 +55,7 @@ const _eShape = {
   'maj7': {off:[0,2,1,1,0,0], fingers:[1,3,2,1,1,1]},
   'min7': {off:[0,2,0,0,0,0], fingers:[1,3,1,1,1,1]},
   'sus4': {off:[0,2,2,2,0,0], fingers:[1,2,3,4,1,1]},
+  '9':    {off:[0,2,0,1,0,2], fingers:[1,3,1,2,1,4]},
 };
 const _aShape = {
   'maj':  {off:[-1,0,2,2,2,0], fingers:[0,1,3,3,3,1]},
@@ -66,6 +67,9 @@ const _aShape = {
   'sus4': {off:[-1,0,2,2,3,0], fingers:[0,1,2,3,4,1]},
   'dim':  {off:[-1,0,1,2,1,-1],fingers:[0,1,2,4,3,0]},
   'aug':  {off:[-1,0,3,2,2,1], fingers:[0,1,4,2,3,1]},
+  'add9': {off:[-1,0,2,4,2,0], fingers:[0,1,2,4,3,1]},
+  '6':    {off:[-1,0,2,2,2,2], fingers:[0,1,3,3,3,3]},
+  'm6':   {off:[-1,0,2,2,1,2], fingers:[0,1,3,3,2,4]},
 };
 
 function buildFromTemplate(rootStringIdx, rootPc, tpl) {

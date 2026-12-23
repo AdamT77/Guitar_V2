@@ -29,6 +29,9 @@ let _waitingForRelease = false;
 let _feedbackTimeout = null;
 let _hintTimeout = null;
 let _lastWrongNote = null;
+let _ringing = null;         // the note just matched, while the string still sounds
+let _targetMissed = false;   // the first answer to each target is the one that counts
+let _wrongFrames = 0;        // a wrong note must last a moment, so pick noise is not an answer
 
 export function initTrainer() {
   const pane = document.getElementById('panel-trainer');
@@ -113,6 +116,7 @@ export function initTrainer() {
 
   document.querySelectorAll('.trainer-mode-btn').forEach(btn => {
     btn.addEventListener('click', () => {
+      _cancelSpeedRound();
       _mode = btn.dataset.mode;
       document.querySelectorAll('.trainer-mode-btn').forEach(b => {
         b.style.borderColor = '';
@@ -151,6 +155,7 @@ function _showHint() {
 
 async function _enableMic() {
   const result = await PitchEngine.start();
+  if (result.cancelled) return;
   if (!result.ok) { alert(`Mic error: ${result.error}`); return; }
 
   document.getElementById('trainer-mic-prompt').style.display = 'none';
@@ -161,6 +166,7 @@ async function _enableMic() {
 
   PitchEngine.on('pitch', e => {
     if (!_active) return;
+    if (e.note !== _ringing) _ringing = null;
     const detectedEl = document.getElementById('trainer-detected');
     const feedbackEl = document.getElementById('trainer-feedback');
     const needle     = document.getElementById('trainer-cents-needle');
@@ -176,8 +182,15 @@ async function _enableMic() {
         if (e.note === _targetNote) {
           _lastWrongNote = null;
           _onMatch();
-        } else if (e.note !== _lastWrongNote) {
+        } else if (_ringing === null && ++_wrongFrames >= 4 && e.note !== _lastWrongNote) {
           _lastWrongNote = e.note;
+          if (!_targetMissed) {
+            _targetMissed = true;
+            _score.total++;
+            Progress.recordTrainer(false);
+            _updateSessionDisplay();
+            _updateAlltimeDisplay();
+          }
           feedbackEl.textContent = `✗  ${e.note}`;
           feedbackEl.style.color = 'var(--red)';
           _showHint();
@@ -196,10 +209,13 @@ async function _enableMic() {
 
 function _onMatch() {
   _waitingForRelease = true;
-  _score.correct++;
-  _score.total++;
+  _ringing = _targetNote;
+  if (!_targetMissed) {
+    _score.correct++;
+    _score.total++;
+    Progress.recordTrainer(true);
+  }
   clearTimeout(_hintTimeout);
-  Progress.recordTrainer(true);
   _updateSessionDisplay();
   _updateAlltimeDisplay();
   playCorrect();
@@ -220,6 +236,8 @@ function _onMatch() {
 function _pickTarget() {
   clearTimeout(_hintTimeout);
   _lastWrongNote = null;
+  _targetMissed = false;
+  _wrongFrames = 0;
   const noteIndex = Math.floor(Math.random() * 12);
   _targetNote = kSharp[noteIndex];
   const positions = _fretPositions(noteIndex);
@@ -241,7 +259,16 @@ function _pickTarget() {
   _hintTimeout = setTimeout(_showHint, 8000);
 }
 
+// Drop a running round and put its panel back to the start
+function _cancelSpeedRound() {
+  if (!_speedTimer) return;
+  clearInterval(_speedTimer); _speedTimer = null;
+  document.getElementById('trainer-speed-timer').textContent  = '30';
+  document.getElementById('trainer-speed-status').textContent = 'Press Start to begin';
+}
+
 function _startSpeedRound() {
+  clearInterval(_speedTimer);
   _speedCorrect = 0;
   let remaining = 30;
   document.getElementById('trainer-speed-timer').textContent = '30';
@@ -294,11 +321,14 @@ function _resetSession() {
 
 export function pauseTrainer() {
   _active = false;
-  clearInterval(_speedTimer); _speedTimer = null;
+  PitchEngine.stop();
+  _cancelSpeedRound();
   clearTimeout(_feedbackTimeout); _feedbackTimeout = null;
+  // The cleared timeout would have moved on from a note that was just matched
+  if (_waitingForRelease) { _waitingForRelease = false; _pickTarget(); }
   clearTimeout(_hintTimeout);    _hintTimeout = null;
 }
 
 export function resumeTrainer() {
-  if (_micEnabled) _active = true;
+  if (_micEnabled) PitchEngine.start().then(r => { if (r.ok) _active = true; });
 }

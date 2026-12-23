@@ -35,6 +35,7 @@ export function initMetronomeUI() {
     });
   });
   Metronome.on('state', e => syncPlayState(e.playing));
+  Metronome.on('bpm', e => updateBpmDisplay(e.bpm));
 
   // Controls
   btn.addEventListener('click', e => {

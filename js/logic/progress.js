@@ -10,7 +10,11 @@ const K = {
   earScore:        'fb_ear_score',
 };
 
-function today() { return new Date().toISOString().slice(0, 10); }
+// The user's own calendar day, not the UTC one
+function today() {
+  const d = new Date(), pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
 function load(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
   catch { return fallback; }
@@ -38,14 +42,21 @@ export const Progress = {
     set.add(tool);
     save(K.toolsUsed, [...set]);
   },
-  toolsUsed() { return new Set(load(K.toolsUsed, [])); },
+  toolsUsed() {
+    const oldNames = { chords:'chordLib', scales:'scaleExplorer', circle:'cof' };
+    return new Set(load(K.toolsUsed, []).map(id => oldNames[id] ?? id));
+  },
 
   // Streak
-  streak() { return load(K.streak, { count: 0, lastDate: '' }); },
+  streak() {
+    const s = load(K.streak, { count: 0, lastDate: '' });
+    const missed = s.lastDate && (new Date(today()) - new Date(s.lastDate)) / 86400000 > 1;
+    return missed ? { count: 0, lastDate: s.lastDate } : s;
+  },
   _touchStreak() {
     const t = today();
     const s = this.streak();
-    if (s.lastDate === t) return;
+    if (s.lastDate >= t) return; // later than today only if an older version saved the UTC day
     const diff = s.lastDate
       ? (new Date(t) - new Date(s.lastDate)) / 86400000
       : 999;
@@ -53,7 +64,11 @@ export const Progress = {
   },
 
   // Practice minutes
-  addPracticeMinutes(n) { save(K.practiceMinutes, (load(K.practiceMinutes, 0) | 0) + n); },
+  addPracticeMinutes(n) {
+    if (n <= 0) return;
+    save(K.practiceMinutes, (load(K.practiceMinutes, 0) | 0) + n);
+    this._touchStreak();
+  },
   practiceMinutes()     { return load(K.practiceMinutes, 0); },
 
   // Trainer scores

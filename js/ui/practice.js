@@ -7,6 +7,7 @@ let _routineId = 'beginner';
 let _step = -1;
 let _running = false;
 let _elapsed = 0;
+let _sessionSeconds = 0;
 let _timerInterval = null;
 
 export function initPractice() {
@@ -70,6 +71,7 @@ function _startSession() {
   _running = true;
   _step = 0;
   _elapsed = 0;
+  _sessionSeconds = 0;
   document.getElementById('session-start-btn').textContent = 'Stop session';
   document.getElementById('session-start-btn').classList.remove('primary');
   document.getElementById('session-skip-btn').style.display = '';
@@ -99,6 +101,7 @@ function _activateStep(idx) {
 
 function _nextStep() {
   clearInterval(_timerInterval);
+  _sessionSeconds += _elapsed;
   Metronome.stop();
   if (_step < _routine().steps.length - 1) {
     _activateStep(_step + 1);
@@ -122,7 +125,7 @@ function _finishSession() {
   clearInterval(_timerInterval);
   _running = false;
   Metronome.stop();
-  const minutes = Math.round(_routine().duration);
+  const minutes = Math.round(_sessionSeconds / 60);
   Progress.addPracticeMinutes(minutes);
   document.getElementById('streak-num').textContent = Progress.streak().count;
   document.getElementById('session-start-btn').textContent = 'Start session';
@@ -132,7 +135,7 @@ function _finishSession() {
   _renderSteps();
   // Brief celebration
   document.getElementById('session-start-btn').textContent = '✓ Session complete!';
-  setTimeout(() => { document.getElementById('session-start-btn').textContent = 'Start session'; }, 3000);
+  setTimeout(() => { if (!_running) document.getElementById('session-start-btn').textContent = 'Start session'; }, 3000);
 }
 
 function _fmtTime(s) {

@@ -1,9 +1,8 @@
 // Scale Explorer panel — fretboard map + play scale + click notes to hear
 import { kScaleRoots, kScaleTypes } from '../../data/scales.js';
 import { scaleFretboard, scaleNotes, kScaleFormulaText } from '../../data/music.js';
-import { diatonic } from '../../data/theory.js';
+import { scaleTriads } from '../../data/theory.js';
 import { drawScale } from '../draw.js';
-import { Progress } from '../../logic/progress.js';
 import { playHz, fretHz } from '../../logic/audio.js';
 
 // drawScale constants (must match draw.js)
@@ -59,7 +58,6 @@ export function initScaleExplorer() {
 
 function _render() {
   _stopPlay();
-  Progress.markToolUsed('scales');
   const canvas = document.getElementById('se-canvas');
   _board = scaleFretboard(_root, _type, 15);
   drawScale(canvas.getContext('2d'), _board, { fretCount: 15 });
@@ -76,8 +74,7 @@ function _render() {
   const steps7 = ['major','natural minor','harmonic minor','melodic minor','dorian','phrygian','lydian','mixolydian','aeolian','locrian','ionian'];
   const dia = document.getElementById('se-diatonic');
   if (steps7.includes(_type)) {
-    const isMinor = ['natural minor','harmonic minor','aeolian'].includes(_type);
-    const chords = diatonic(_root + (isMinor?'m':''), isMinor);
+    const chords = scaleTriads(_root, _type);
     dia.innerHTML = chords.map(c => `
       <div class="cof-chord-pill">
         <span class="cof-chord-numeral">${c.numeral}</span>

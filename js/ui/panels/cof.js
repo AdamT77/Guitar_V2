@@ -2,7 +2,6 @@
 import { kMajors, kMinors, keyInfo, neighbourKeys } from '../../data/theory.js';
 import { drawCoF, cofHitTest, COF_SIZE } from '../draw.js';
 import { chordNotes } from '../../data/music.js';
-import { Progress } from '../../logic/progress.js';
 import { playChordNotes, parseChord } from '../../logic/audio.js';
 
 let _selected = 'C', _neighbourMode = false;
@@ -37,7 +36,7 @@ export function initCoF() {
     const x = (e.clientX - rect.left) * scaleX;
     const y = (e.clientY - rect.top)  * scaleY;
     const hit = cofHitTest(x, y, kMajors, kMinors);
-    if (hit) { _selected = hit; Progress.markToolUsed('circle'); _render(ctx); }
+    if (hit) { _selected = hit; _render(ctx); }
   });
 
   document.getElementById('cof-neighbour-toggle').addEventListener('change', e => {

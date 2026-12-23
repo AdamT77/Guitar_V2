@@ -7,11 +7,16 @@ import { initEarTraining }      from './panels/earTraining.js';
 import { initTuner,             pauseTuner,         resumeTuner         } from './panels/tuner.js';
 import { initChordPractice,     pauseChordPractice                      } from './panels/chordPractice.js';
 import { initInteractiveFretboard } from './panels/interactiveFretboard.js';
+import { Progress } from '../logic/progress.js';
 
 const PAUSE  = { trainer: pauseTrainer, tuner: pauseTuner, chordPractice: pauseChordPractice };
 const RESUME = { trainer: resumeTrainer, tuner: resumeTuner };
 
 let _activePanel = null;
+
+// Called when the Tools tab is left and entered, so the microphone is not left on
+export function pauseTools()  { PAUSE[_activePanel]?.(); }
+export function resumeTools() { RESUME[_activePanel]?.(); }
 
 export function initTools() {
   initInteractiveFretboard();
@@ -27,10 +32,11 @@ export function initTools() {
     btn.addEventListener('click', () => switchPanel(btn.dataset.panel));
   });
 
-  switchPanel('chordLib');
+  switchPanel('chordLib', false);
 }
 
-export function switchPanel(id) {
+export function switchPanel(id, track = true) {
+  if (track) Progress.markToolUsed(id);
   // Pause the panel we're leaving
   if (_activePanel && _activePanel !== id) {
     PAUSE[_activePanel]?.();
